@@ -10,8 +10,13 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import sys
 from pathlib import Path
+
+# sounddevice >= 0.5 only loads its ASIO-enabled PortAudio DLL when this is
+# set before the first `import sounddevice`.
+os.environ.setdefault("SD_ENABLE_ASIO", "1")
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
 

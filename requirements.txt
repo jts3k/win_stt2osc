@@ -1,7 +1,8 @@
 # Core ASR
 faster-whisper>=1.0.3
 
-# Audio capture (PortAudio bindings; Windows wheels include ASIO/WASAPI/MME/DirectSound/WDM-KS)
+# Audio capture (PortAudio bindings; Windows wheels include WASAPI/MME/DirectSound/WDM-KS,
+# plus ASIO when SD_ENABLE_ASIO is set before import - main.py does this)
 sounddevice>=0.4.7
 
 # Voice activity detection (Silero VAD, ONNX runtime based - no torch required)

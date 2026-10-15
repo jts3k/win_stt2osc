@@ -261,8 +261,11 @@ device's reported channel count depends on the host API and your ASIO/audio
 driver buffer configuration; re-check `--list-devices` after changing
 TotalMix routing.
 
-**No ASIO entry in `--list-devices`** — install/open RME TotalMix / the ASIO
-driver at least once, or fall back to `audio.hostapi: "WASAPI"` (works, but
+**No ASIO entry in `--list-devices`** — sounddevice >= 0.5 only loads its
+ASIO-enabled PortAudio DLL when `SD_ENABLE_ASIO` is set before it's imported.
+`main.py` sets this automatically; if you import `stt_server` from your own
+script, set `os.environ["SD_ENABLE_ASIO"] = "1"` first. If ASIO still doesn't
+show up, install/open RME TotalMix / the ASIO driver at least once, or fall back to `audio.hostapi: "WASAPI"` (works, but
 can't do non-contiguous channel selection as efficiently — the server opens
 channels 1..N and picks the ones you asked for in software either way, so
 functionally it still works, just slightly more overhead).
