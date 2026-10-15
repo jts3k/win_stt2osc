@@ -1,0 +1,29 @@
+# Core ASR
+faster-whisper>=1.0.3
+
+# Audio capture (PortAudio bindings; Windows wheels include ASIO/WASAPI/MME/DirectSound/WDM-KS)
+sounddevice>=0.4.7
+
+# Voice activity detection (Silero VAD, ONNX runtime based - no torch required)
+silero-vad>=5.1.2
+onnxruntime>=1.18.0
+
+# OSC client (-> TouchDesigner)
+python-osc>=1.9.0
+
+# Resampling device sample rate -> 16kHz for VAD/Whisper
+scipy>=1.13.0
+numpy>=1.26.0
+
+# Config file parsing
+PyYAML>=6.0.1
+
+# --- GPU (CUDA) support for faster-whisper on Windows ---
+# faster-whisper's CUDA backend (ctranslate2) needs cuBLAS/cuDNN at runtime.
+# These pip packages provide the required DLLs without a system-wide CUDA
+# Toolkit install; the server automatically adds their DLL folders to PATH
+# at startup (see src/stt_server/cuda_env.py). If you already have a full
+# CUDA Toolkit + cuDNN installed system-wide, these are harmless but not
+# required. Comment out if you only plan to run on CPU.
+nvidia-cublas-cu12>=12.4
+nvidia-cudnn-cu12>=9.1

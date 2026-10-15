@@ -1,0 +1,116 @@
+# Realtime multichannel speech-to-text -> OSC (TouchDesigner) configuration
+#
+# Edit this file to match your audio interface and desired OSC routing.
+# Run `python main.py --list-devices` to see available devices/host APIs
+# and their channel counts before filling in `audio.device` / `audio.channels`.
+
+audio:
+  # Substring match against the device name (case-insensitive), e.g. "Fireface".
+  # You can also use an exact integer device index (see --list-devices output).
+  device: "Microphone Array"
+
+  # Preferred host API. RME interfaces on Windows are usually best accessed via
+  # ASIO (lowest latency, supports arbitrary channel selection). WASAPI also
+  # works. Options: "ASIO", "WASAPI", "MME", "DirectSound", "WDM-KS".
+  hostapi: "WASAPI"
+
+  # Native sample rate of the device/stream. Must match a rate the interface
+  # actually supports (check TotalMix / ASIO control panel).
+  samplerate: 48000
+
+  # Audio callback block size, in frames, at the device sample rate.
+  # Smaller = lower latency, more CPU overhead. 1024 @ 48kHz ~= 21ms.
+  blocksize: 1024
+
+  # Which hardware input channels to listen to, and what label to use for
+  # each in OSC addresses. `channel` is 1-indexed to match RME TotalMix
+  # labeling (hardware input 1, 2, 3, ...). It does NOT need to start at 1 -
+  # e.g. you could listen to channels 5 and 9 only. `label` becomes the
+  # {name} in /stt/{name}/partial, /stt/{name}/final.
+  channels:
+    - channel: 1
+      label: "ch0"
+    # - channel: 2
+    #   label: "ch1"
+
+vad:
+  # Silero VAD speech probability threshold (0-1). Higher = less sensitive.
+  threshold: 0.5
+
+  # How much trailing silence (ms) must be observed before a speech segment
+  # is considered finished and a "final" transcription is emitted.
+  min_silence_duration_ms: 500
+
+  # Minimum speech duration (ms) to bother transcribing (filters out clicks/pops).
+  min_speech_duration_ms: 250
+
+  # How much audio (ms) to keep *before* detected speech onset, so word
+  # onsets aren't clipped while VAD is still confirming speech has started.
+  pre_roll_ms: 400
+
+segmentation:
+  # How often (seconds) to re-run Whisper on the in-progress segment to
+  # produce an updated "partial" transcription while someone is still talking.
+  partial_interval_sec: 1.0
+
+  # Hard cap (seconds) on a single segment. If someone talks continuously
+  # past this without a VAD silence gap, the segment is force-closed (emitted
+  # as a final) and a new segment begins immediately, so memory/latency stay
+  # bounded during long continuous speech.
+  max_segment_sec: 20.0
+
+whisper:
+  # faster-whisper model size/name. "large-v3-turbo" is a strong default on a
+  # modern GPU (fast + accurate). Other options: "distil-large-v3" (fastest),
+  # "large-v3" (most accurate, slower), "medium", "small".
+  model_size: "large-v3-turbo"
+
+  # "cuda" to use the GPU (recommended, requires CUDA/cuDNN - see README),
+  # "cpu" to force CPU. If "cuda" fails to load, the server automatically
+  # falls back to CPU with `cpu_fallback_compute_type`.
+  device: "cuda"
+  compute_type: "float16"
+  cpu_fallback_compute_type: "int8"
+
+  # Force a language (e.g. "en") to skip language-detection overhead and
+  # avoid misdetection on short clips. Set to null to auto-detect per segment.
+  language: "en"
+
+  # Beam size for partial (in-progress) transcriptions vs final ones.
+  # Keep partials cheap (beam_size 1 = greedy) for low latency; spend more
+  # compute on the final result for better accuracy.
+  partial_beam_size: 1
+  final_beam_size: 5
+
+  # Once the model has been downloaded once (it's cached under
+  # ~/.cache/huggingface), set this to true to skip the Hugging Face Hub
+  # network check on every startup. Recommended for offline/venue use so
+  # the server doesn't stall or fail if there's no internet on show night.
+  local_files_only: false
+
+osc:
+  host: "127.0.0.1"
+  port: 8000
+
+  # Address prefix. With the defaults below and label "ch0" you get:
+  #   /stt/ch0/partial "some in progress text"
+  #   /stt/ch0/final   "the finished sentence"
+  #   /status          "alive" <uptime_seconds>
+  address_prefix: "/stt"
+
+  # How often (seconds) to send a /status heartbeat, even during silence,
+  # so TouchDesigner can detect the server is alive vs. hung/crashed.
+  heartbeat_interval_sec: 2.0
+
+logging:
+  level: "INFO"
+
+diagnostics:
+  # Prints a per-channel loudness meter line to the console (peak/RMS dBFS +
+  # an ASCII bar), independent of VAD/transcription, e.g.:
+  #   [ch0] level: peak= -18.3 dBFS  rms= -26.1 dBFS  [################------------------------]
+  # Useful for confirming audio is actually flowing from the device/channel
+  # before worrying about why nothing is being transcribed. Turn off for a
+  # quieter console once things are working (or during a show).
+  level_meter: true
+  level_meter_interval_sec: 0.5
