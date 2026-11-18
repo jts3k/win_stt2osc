@@ -7,12 +7,12 @@
 audio:
   # Substring match against the device name (case-insensitive), e.g. "Fireface".
   # You can also use an exact integer device index (see --list-devices output).
-  device: "Microphone Array"
+  device: "Fireface"
 
   # Preferred host API. RME interfaces on Windows are usually best accessed via
   # ASIO (lowest latency, supports arbitrary channel selection). WASAPI also
   # works. Options: "ASIO", "WASAPI", "MME", "DirectSound", "WDM-KS".
-  hostapi: "WASAPI"
+  hostapi: "ASIO"
 
   # Native sample rate of the device/stream. Must match a rate the interface
   # actually supports (check TotalMix / ASIO control panel).
@@ -27,11 +27,26 @@ audio:
   # labeling (hardware input 1, 2, 3, ...). It does NOT need to start at 1 -
   # e.g. you could listen to channels 5 and 9 only. `label` becomes the
   # {name} in /stt/{name}/partial, /stt/{name}/final.
+  # ADAT inputs 1-8 = ASIO channels 5-12 on the Fireface (same numbering as
+  # Max's adc~ 5-12).
   channels:
-    - channel: 1
+    - channel: 5
       label: "ch0"
-    # - channel: 2
-    #   label: "ch1"
+    - channel: 6
+      label: "ch1"
+    - channel: 7
+      label: "ch2"
+    - channel: 8
+      label: "ch3"
+    - channel: 9
+      label: "ch4"
+    - channel: 10
+      label: "ch5"
+    - channel: 11
+      label: "ch6"
+    - channel: 12
+      label: "ch7"
+
 
 vad:
   # Silero VAD speech probability threshold (0-1). Higher = less sensitive.
