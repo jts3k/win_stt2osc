@@ -180,6 +180,33 @@ sends a final `/status` with `running=0`).
 `{label}` is whatever you set per channel in `config.yaml` (`ch0`, `ch1`, ...
 or any name you like).
 
+## Test mode (no microphones)
+
+Test mode replaces the audio interface with looping WAV playback. The audio
+is fed in real time through the full VAD -> Whisper -> OSC pipeline, so
+TouchDesigner receives the same `/stt/{label}/partial`, `/final` and
+`/status` messages it would get from live mics. No audio device is needed.
+
+```powershell
+python tools\make_test_audio.py                 # optional: TTS test files -> test_audio\
+python main.py --test test_audio\test_8ch.wav   # one 8-channel WAV
+python main.py --test test_audio\ch0.wav test_audio\ch1.wav ...   # one mono WAV per label
+python main.py --test                           # use test_mode.files from config.yaml
+```
+
+- **One multichannel WAV**: file channel 1 -> the first label in
+  `audio.channels`, channel 2 -> the second label, and so on. Channels are
+  mapped by position, not by hardware channel number, so an 8-channel file
+  feeds `ch0`–`ch7` even though they're configured as inputs 5–12.
+- **Several mono WAVs**: one per label, in `audio.channels` order. Each file
+  loops on its own, so the files can be different lengths.
+- Accepts 16/24/32-bit integer or float WAV. Files at other sample rates are
+  resampled to `audio.samplerate`.
+- `test_mode.gap_sec` (default 2s) inserts silence before each loop restart,
+  so the last sentence gets a `/final` before the file starts over.
+- You can also set `test_mode.enabled: true` in the config instead of
+  passing `--test`.
+
 ## Verifying without the Fireface connected
 
 Two small tools under `tools/` let you sanity-check the important parts

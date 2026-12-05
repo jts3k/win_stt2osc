@@ -129,3 +129,30 @@ diagnostics:
   # quieter console once things are working (or during a show).
   level_meter: true
   level_meter_interval_sec: 0.5
+
+test_mode:
+  # Loop WAV file(s) through the full pipeline instead of the audio interface,
+  # for testing TouchDesigner without microphones. Can also be turned on from
+  # the command line with `python main.py --test [FILE ...]`, which overrides
+  # `files` below.
+  enabled: true
+
+  # Either ONE multichannel WAV (file channel 1 -> first label in
+  # audio.channels, channel 2 -> second label, ... mapped by position, so an
+  # 8ch file feeds ch0-ch7 even though the hardware channels are 5-12), or
+  # ONE MONO WAV PER LABEL, in the same order as audio.channels (each loops
+  # independently, so lengths can differ). Relative paths are resolved
+  # against this config file's folder. 16/24/32-bit int or float WAV; files
+  # at other sample rates are resampled to audio.samplerate.
+  files:
+    - "test_audio/test_8ch.wav"
+  # files:
+  #   - "test_audio/ch0.wav"
+  #   - "test_audio/ch1.wav"
+  #   ...
+
+  loop: true
+
+  # Silence (seconds) inserted before each loop restart, so VAD sees the
+  # speech end and sends a /final before the file starts over.
+  gap_sec: 2.0

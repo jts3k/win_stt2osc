@@ -77,6 +77,14 @@ class DiagnosticsConfig:
 
 
 @dataclasses.dataclass
+class TestModeConfig:
+    enabled: bool
+    files: list[Path]  # 1 multichannel file, or 1 mono file per channel label
+    loop: bool
+    gap_sec: float
+
+
+@dataclasses.dataclass
 class AppConfig:
     audio: AudioConfig
     vad: VadConfig
@@ -85,6 +93,7 @@ class AppConfig:
     osc: OscConfig
     logging: LoggingConfig
     diagnostics: DiagnosticsConfig
+    test_mode: TestModeConfig
 
 
 def _require(d: dict, key: str, path: str):
@@ -175,6 +184,18 @@ def load_config(path: str | Path) -> AppConfig:
         level_meter_interval_sec=float(diag_raw.get("level_meter_interval_sec", 0.5)),
     )
 
+    tm_raw = raw.get("test_mode", {}) or {}
+    tm_files = tm_raw.get("files") or []
+    if isinstance(tm_files, str):
+        tm_files = [tm_files]
+    # Relative paths in the config are resolved against the config file's folder.
+    test_mode = TestModeConfig(
+        enabled=bool(tm_raw.get("enabled", False)),
+        files=[(path.parent / str(f)).resolve() for f in tm_files],
+        loop=bool(tm_raw.get("loop", True)),
+        gap_sec=float(tm_raw.get("gap_sec", 2.0)),
+    )
+
     return AppConfig(
         audio=audio,
         vad=vad,
@@ -183,4 +204,5 @@ def load_config(path: str | Path) -> AppConfig:
         osc=osc,
         logging=log,
         diagnostics=diagnostics,
+        test_mode=test_mode,
     )

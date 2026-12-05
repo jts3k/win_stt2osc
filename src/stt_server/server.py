@@ -23,7 +23,7 @@ class SttServer:
         self.osc = OscSender(config.osc)
         self.transcriber = Transcriber(config.whisper, on_result=self._on_result)
         self.pipelines: dict[str, ChannelPipeline] = {}
-        self.audio: AudioCapture | None = None
+        self.audio = None  # AudioCapture, or FileAudioSource in test mode
         self._stop_event = threading.Event()
         self._heartbeat_thread: threading.Thread | None = None
 
@@ -63,7 +63,14 @@ class SttServer:
             self.pipelines[ch.label] = pipeline
             pipeline.start()
 
-        self.audio = AudioCapture(self.config.audio, on_frames=self._on_audio_frames)
+        if self.config.test_mode.enabled:
+            from .file_source import FileAudioSource
+
+            self.audio = FileAudioSource(
+                self.config.audio, self.config.test_mode, on_frames=self._on_audio_frames
+            )
+        else:
+            self.audio = AudioCapture(self.config.audio, on_frames=self._on_audio_frames)
         self.audio.open()
 
         self._heartbeat_thread = threading.Thread(

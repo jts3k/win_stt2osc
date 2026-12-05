@@ -4,3 +4,4 @@ __pycache__/
 *.log
 .ruff_cache/
 *.wav
+.stt_server.pid
