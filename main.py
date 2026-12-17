@@ -8,6 +8,7 @@ Usage:
     python main.py --test                # test mode: loop the WAV file(s) in config test_mode
     python main.py --test 8ch.wav        # test mode: loop one multichannel WAV
     python main.py --test a.wav b.wav    # test mode: one mono WAV per channel label, in order
+    python main.py --test --mute 6 7     # test mode with ch6 and ch7 muted (no OSC output)
 """
 from __future__ import annotations
 
@@ -23,7 +24,7 @@ os.environ.setdefault("SD_ENABLE_ASIO", "1")
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
 
-from stt_server.config import ConfigError, load_config  # noqa: E402
+from stt_server.config import ConfigError, load_config, resolve_labels  # noqa: E402
 from stt_server.server import SttServer  # noqa: E402
 
 
@@ -44,6 +45,14 @@ def main() -> int:
         "uses test_mode.files from the config. One file = multichannel (file ch N -> Nth "
         "configured label); several files = one mono file per label, in config order.",
     )
+    parser.add_argument(
+        "--mute",
+        nargs="+",
+        metavar="CH",
+        default=None,
+        help="Test mode only: channels to mute (no transcription or OSC output), by number "
+        "or label, e.g. --mute 6 7 or --mute ch6 ch7. Overrides test_mode.mute in the config.",
+    )
     args = parser.parse_args()
 
     if args.list_devices:
@@ -62,6 +71,18 @@ def main() -> int:
         config.test_mode.enabled = True
         if args.test:
             config.test_mode.files = [Path(f).resolve() for f in args.test]
+    if args.mute is not None:
+        if not config.test_mode.enabled:
+            print("--mute only works in test mode (add --test)", file=sys.stderr)
+            return 1
+        tokens = [t for arg in args.mute for t in arg.replace(",", " ").split()]
+        try:
+            config.test_mode.mute = resolve_labels(
+                tokens, [c.label for c in config.audio.channels]
+            )
+        except ConfigError as e:
+            print(f"--mute: {e}", file=sys.stderr)
+            return 1
     if config.test_mode.enabled:
         if not config.test_mode.files:
             print("Config error: test mode needs WAV file(s): pass --test FILE or set "

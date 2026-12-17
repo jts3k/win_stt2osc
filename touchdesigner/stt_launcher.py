@@ -24,7 +24,8 @@ PROJECT_DIR = r'C:\Users\Jesse\Documents\win_stt2osc'
 PYTHON_EXE = os.path.join(PROJECT_DIR, '.venv', 'Scripts', 'python.exe')
 MAIN_PY = os.path.join(PROJECT_DIR, 'main.py')
 
-# Extra arguments for main.py, e.g. ['--test'] or ['--test', r'test_audio\test_8ch.wav']
+# Extra arguments for main.py, e.g. ['--test'], ['--test', r'test_audio\test_8ch.wav'],
+# ['--test', '--mute', '6', '7']
 # or ['--config', r'D:\RoomsWithinRooms\stt_config.yaml']. Relative paths are
 # resolved against PROJECT_DIR.
 EXTRA_ARGS = []

@@ -51,7 +51,12 @@ class SttServer:
         self.transcriber.load()
         self.transcriber.start()
 
+        muted = set(self.config.test_mode.mute) if self.config.test_mode.enabled else set()
+        if muted:
+            log.info("Test mode: muted channels %s (no transcription or OSC output)", sorted(muted))
         for ch in self.config.audio.channels:
+            if ch.label in muted:
+                continue  # no pipeline: _on_audio_frames drops this label's audio
             pipeline = ChannelPipeline(
                 label=ch.label,
                 device_samplerate=self.config.audio.samplerate,
@@ -80,7 +85,7 @@ class SttServer:
 
         log.info(
             "Server running. Channels: %s -> OSC %s:%d",
-            [c.label for c in self.config.audio.channels],
+            list(self.pipelines),
             self.config.osc.host,
             self.config.osc.port,
         )

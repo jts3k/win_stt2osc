@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import dataclasses
+import re
 from pathlib import Path
 from typing import Optional
 
@@ -82,6 +83,7 @@ class TestModeConfig:
     files: list[Path]  # 1 multichannel file, or 1 mono file per channel label
     loop: bool
     gap_sec: float
+    mute: list[str]  # channel labels to silence (no transcription, no OSC)
 
 
 @dataclasses.dataclass
@@ -94,6 +96,29 @@ class AppConfig:
     logging: LoggingConfig
     diagnostics: DiagnosticsConfig
     test_mode: TestModeConfig
+
+
+def resolve_labels(tokens: list[str], labels: list[str]) -> list[str]:
+    """Map user-entered channel names to configured labels. Each token is an
+    exact label ("ch6") or the number at the end of a label ("6" -> "ch6")."""
+    resolved = []
+    for tok in tokens:
+        tok = tok.strip()
+        if tok in labels:
+            match = tok
+        else:
+            matches = [
+                lb for lb in labels
+                if tok.isdigit() and (m := re.search(r"(\d+)$", lb)) and int(m.group(1)) == int(tok)
+            ]
+            if len(matches) != 1:
+                raise ConfigError(
+                    f"Unknown or ambiguous channel {tok!r} (configured labels: {', '.join(labels)})"
+                )
+            match = matches[0]
+        if match not in resolved:
+            resolved.append(match)
+    return resolved
 
 
 def _require(d: dict, key: str, path: str):
@@ -194,7 +219,12 @@ def load_config(path: str | Path) -> AppConfig:
         files=[(path.parent / str(f)).resolve() for f in tm_files],
         loop=bool(tm_raw.get("loop", True)),
         gap_sec=float(tm_raw.get("gap_sec", 2.0)),
+        mute=[],
     )
+    tm_mute = tm_raw.get("mute") or []
+    if isinstance(tm_mute, (str, int)):
+        tm_mute = str(tm_mute).split()
+    test_mode.mute = resolve_labels([str(m) for m in tm_mute], [c.label for c in channels])
 
     return AppConfig(
         audio=audio,

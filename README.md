@@ -192,6 +192,7 @@ python tools\make_test_audio.py                 # optional: TTS test files -> te
 python main.py --test test_audio\test_8ch.wav   # one 8-channel WAV
 python main.py --test test_audio\ch0.wav test_audio\ch1.wav ...   # one mono WAV per label
 python main.py --test                           # use test_mode.files from config.yaml
+python main.py --test --mute 6 7                # mute ch6 and ch7 (no /stt/ch6, /stt/ch7 output)
 ```
 
 - **One multichannel WAV**: file channel 1 -> the first label in
@@ -206,6 +207,9 @@ python main.py --test                           # use test_mode.files from confi
   so the last sentence gets a `/final` before the file starts over.
 - You can also set `test_mode.enabled: true` in the config instead of
   passing `--test`.
+- `--mute 6 7` (or `test_mode.mute: [6, 7]` in the config) mutes channels:
+  they aren't transcribed and send no OSC messages. Give the number at the end
+  of the label (`6` -> `ch6`) or the full label. Only applies in test mode.
 
 ## Verifying without the Fireface connected
 

@@ -7,7 +7,7 @@
 audio:
   # Substring match against the device name (case-insensitive), e.g. "Fireface".
   # You can also use an exact integer device index (see --list-devices output).
-  device: "Fireface"
+  device: "MADIface"
 
   # Preferred host API. RME interfaces on Windows are usually best accessed via
   # ASIO (lowest latency, supports arbitrary channel selection). WASAPI also
@@ -30,21 +30,21 @@ audio:
   # ADAT inputs 1-8 = ASIO channels 5-12 on the Fireface (same numbering as
   # Max's adc~ 5-12).
   channels:
-    - channel: 5
-      label: "ch0"
-    - channel: 6
-      label: "ch1"
-    - channel: 7
-      label: "ch2"
-    - channel: 8
-      label: "ch3"
     - channel: 9
-      label: "ch4"
+      label: "ch0"
     - channel: 10
-      label: "ch5"
+      label: "ch1"
     - channel: 11
-      label: "ch6"
+      label: "ch2"
     - channel: 12
+      label: "ch3"
+    - channel: 1
+      label: "ch4"
+    - channel: 2
+      label: "ch5"
+    - channel: 3
+      label: "ch6"
+    - channel: 4
       label: "ch7"
 
 
@@ -156,3 +156,8 @@ test_mode:
   # Silence (seconds) inserted before each loop restart, so VAD sees the
   # speech end and sends a /final before the file starts over.
   gap_sec: 2.0
+
+  # Channels to mute in test mode: no transcription and no OSC output for
+  # them. Give label numbers or full labels, e.g. [6, 7] or ["ch6", "ch7"].
+  # `python main.py --test --mute 6 7` overrides this.
+  mute: [6, 7]
